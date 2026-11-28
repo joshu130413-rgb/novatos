@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar NovatOS
+GenericName=Instalador del sistema
+Comment=Instala NovatOS en este equipo
+Exec=sudo -E /usr/local/bin/novatos-instalar
+Icon=novatos
+Terminal=false
+Categories=System;
+Keywords=installer;instalar;calamares;

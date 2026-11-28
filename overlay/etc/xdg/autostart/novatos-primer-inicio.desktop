@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=NovatOS primer inicio
+Exec=novatos-primer-inicio
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

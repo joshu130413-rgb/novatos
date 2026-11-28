@@ -1,0 +1,14 @@
+{
+  "KPlugin": {
+    "Id": "org.novatos.desktop",
+    "Name": "NovatOS",
+    "Description": "Escritorio NovatOS (estilo macOS con dock y barra superior)",
+    "Authors": [ { "Name": "NovatOS" } ],
+    "Category": "",
+    "License": "GPL-3.0",
+    "Version": "1.0",
+    "ServiceTypes": [ "Plasma/LookAndFeel" ]
+  },
+  "KPackageStructure": "Plasma/LookAndFeel",
+  "X-Plasma-MainScript": "defaults"
+}

@@ -1,0 +1,184 @@
+#!/bin/bash
+# ============================================================================
+#  NovatOS - Asistente "Office de escritorio"
+#  Crea una maquina virtual de Windows (dockur/windows) y usa WinApps para que
+#  Word, Excel, PowerPoint, Outlook... aparezcan como apps normales de NovatOS.
+# ============================================================================
+set -u
+T="Office de escritorio - NovatOS"
+CFG="$HOME/.config/winapps"
+SRC_SISTEMA="/opt/winapps"
+SRC_USUARIO="$HOME/.local/bin/winapps-src"
+
+info()  { kdialog --title "$T" --msgbox "$1"; }
+error() { kdialog --title "$T" --error "$1"; exit 1; }
+pregunta() { kdialog --title "$T" --yesno "$1"; }
+# Recien agregado al grupo docker: "sg" lo aplica sin cerrar sesion
+en_docker() { printf 'sg docker -c %q' "$1"; }
+
+# ------------------------------------------------------------ comprobaciones
+grep -qw 'boot=casper' /proc/cmdline && \
+    error "Estas en la sesion de prueba.\n\nPrimero instala NovatOS en el equipo y despues ejecuta este asistente."
+
+if [[ -f "$CFG/winapps.conf" && -x "$HOME/.local/bin/winapps" ]]; then
+    pregunta "Office de escritorio ya esta configurado.\n\n¿Quieres volver a buscar aplicaciones instaladas en Windows (por ejemplo, despues de instalar Office)?" || exit 0
+    konsole --hold -e bash -c "cd '$SRC_USUARIO' && $(en_docker './setup.sh --user --setupAllOfficiallySupportedApps'); echo; echo 'Listo. Puedes cerrar esta ventana.'"
+    exit 0
+fi
+
+pregunta "<h3>Instalar Office de escritorio</h3>
+<p>Microsoft no publica Office para Linux. Este asistente crea una <b>maquina
+virtual de Windows</b> que funciona en segundo plano. Word, Excel, PowerPoint y Outlook
+apareceran en el menu Inicio y se abriran en ventanas normales, como si fueran de NovatOS.</p>
+<p><b>Necesitas:</b></p>
+<ul>
+<li>Una suscripcion de Microsoft 365 (para Office)</li>
+<li>Una licencia de Windows (puede usarse sin activar, con limitaciones de personalizacion)</li>
+<li>8 GB de RAM o mas (16 GB recomendado)</li>
+<li>70 GB libres en el disco</li>
+<li>Virtualizacion activada en la BIOS (Intel VT-x / AMD-V)</li>
+<li>Internet: se descargan unos 6 GB y tarda de 30 a 60 minutos</li>
+</ul>
+<p>¿Continuar?</p>" || exit 0
+
+[[ -e /dev/kvm ]] || error "La virtualizacion no esta disponible (no existe /dev/kvm).\n\nEntra en la BIOS/UEFI de tu equipo y activa \"Intel VT-x\" o \"AMD-V / SVM\", luego vuelve a intentarlo."
+
+RAM_GB=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 / 1024 ))
+if (( RAM_GB < 7 )); then
+    pregunta "Tu equipo tiene ${RAM_GB} GB de RAM. Se recomiendan al menos 8 GB y es posible que todo vaya lento.\n\n¿Continuar de todas formas?" || exit 0
+fi
+LIBRE_GB=$(df --output=avail -BG /var/lib | tail -1 | tr -dc '0-9')
+if (( LIBRE_GB < 70 )); then
+    pregunta "Solo hay ${LIBRE_GB} GB libres en el disco y se necesitan unos 70 GB.\n\n¿Continuar de todas formas?" || exit 0
+fi
+
+# ---------------------------------------------------------------- datos
+VERSION=$(kdialog --title "$T" --radiolist "¿Que version de Windows quieres usar dentro de la maquina virtual?" \
+    11 "Windows 11 Pro (recomendado)" on \
+    10 "Windows 10 Pro (sin actualizaciones de seguridad desde octubre de 2025)" off) || exit 0
+
+WUSER=$(kdialog --title "$T" --inputbox "Nombre de usuario para Windows (sin espacios):" "$(id -un)") || exit 0
+WUSER=$(echo "$WUSER" | tr -cd 'A-Za-z0-9_.-')
+[[ -n "$WUSER" ]] || error "El nombre de usuario no es valido."
+
+while true; do
+    P1=$(kdialog --title "$T" --password "Contraseña para el usuario de Windows \"$WUSER\":") || exit 0
+    P2=$(kdialog --title "$T" --password "Repite la contraseña:") || exit 0
+    [[ -z "$P1" ]] && { kdialog --sorry "La contraseña no puede estar vacia."; continue; }
+    [[ "$P1" == "$P2" ]] && break
+    kdialog --sorry "Las contraseñas no coinciden. Intentalo de nuevo."
+done
+
+if   (( RAM_GB >= 16 )); then VM_RAM="8G"
+elif (( RAM_GB >= 12 )); then VM_RAM="6G"
+else                          VM_RAM="4G"; fi
+VM_CPU=$(( $(nproc) / 2 )); (( VM_CPU < 2 )) && VM_CPU=2
+
+# ------------------------------------------------ permisos (pide contraseña)
+pkexec /bin/bash -c "systemctl enable --now docker.socket docker.service && usermod -aG docker,kvm '$USER'" \
+    || error "No se pudieron conceder los permisos necesarios."
+
+# ---------------------------------------------------------- configuracion
+mkdir -p "$CFG" "$HOME/.local/bin"
+[[ -d "$SRC_USUARIO" ]] || cp -a "$SRC_SISTEMA" "$SRC_USUARIO"
+rm -rf "$CFG/oem"; cp -a "$SRC_SISTEMA/oem" "$CFG/oem"
+
+esc() { printf '%s' "$1" | sed 's/["\\$`]/\\&/g'; }
+cat > "$CFG/compose.yaml" <<EOF
+# Generado por NovatOS. Maquina virtual de Windows para WinApps.
+name: "winapps"
+volumes:
+  data:
+services:
+  windows:
+    image: ghcr.io/dockur/windows:latest
+    container_name: WinApps
+    environment:
+      VERSION: "$VERSION"
+      LANGUAGE: "Spanish"
+      REGION: "es-MX"
+      KEYBOARD: "es-MX"
+      RAM_SIZE: "$VM_RAM"
+      CPU_CORES: "$VM_CPU"
+      DISK_SIZE: "64G"
+      USERNAME: "$WUSER"
+      PASSWORD: "$(esc "$P1")"
+      HOME: "\${HOME}"
+    ports:
+      - "127.0.0.1:8006:8006"
+      - "127.0.0.1:3389:3389/tcp"
+      - "127.0.0.1:3389:3389/udp"
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    stop_grace_period: 120s
+    restart: on-failure
+    volumes:
+      - data:/storage
+      - \${HOME}:/shared
+      - ./oem:/oem
+    devices:
+      - /dev/kvm
+      - /dev/net/tun
+EOF
+
+umask 077
+cat > "$CFG/winapps.conf" <<EOF
+# Generado por NovatOS
+RDP_USER="$WUSER"
+RDP_PASS="$(esc "$P1")"
+RDP_DOMAIN=""
+RDP_IP="127.0.0.1"
+RDP_PORT="3389"
+WAFLAVOR="docker"
+RDP_SCALE="100"
+REMOVABLE_MEDIA="/media"
+RDP_FLAGS="/cert:tofu /sound /microphone +home-drive"
+DEBUG="true"
+AUTOPAUSE="on"
+AUTOPAUSE_TIME="300"
+FREERDP_COMMAND=""
+BOOT_TIMEOUT="120"
+HIDEF="on"
+EOF
+chmod 600 "$CFG/winapps.conf" "$CFG/compose.yaml"
+umask 022
+
+# ------------------------------------------------- crear maquina virtual
+konsole --hold -e bash -c "echo 'Descargando e iniciando la maquina virtual de Windows...'; \
+    $(en_docker "docker compose --file '$CFG/compose.yaml' up -d") \
+    && echo && echo 'Listo. Puedes cerrar esta ventana.'" &
+KPID=$!
+
+# Esperar a que el visor web este disponible y abrirlo
+for _ in $(seq 1 180); do
+    curl -s -o /dev/null http://127.0.0.1:8006 && break
+    sleep 5
+done
+xdg-open http://127.0.0.1:8006 >/dev/null 2>&1 &
+
+info "<h3>Windows se esta instalando</h3>
+<p>Se abrio una ventana del navegador donde puedes ver el progreso.
+La instalacion es <b>automatica</b> y tarda entre 30 y 60 minutos. No apagues el equipo.</p>
+<p><b>Cuando veas el escritorio de Windows:</b></p>
+<ol>
+<li>Dentro de Windows, abre Edge y entra en <b>office.com</b> con tu cuenta de Microsoft 365.</li>
+<li>Pulsa <b>Instalar aplicaciones</b> y espera a que Office termine de instalarse.</li>
+<li>Vuelve aqui y pulsa <b>Aceptar</b>.</li>
+</ol>"
+
+until nc -z 127.0.0.1 3389 2>/dev/null; do
+    pregunta "Windows aun no esta listo (el escritorio remoto no responde).\n\n¿Esperar un poco mas?" || exit 0
+    sleep 30
+done
+
+# ------------------------------------------- integrar las apps de Windows
+konsole --hold -e bash -c "cd '$SRC_USUARIO' && \
+    $(en_docker './setup.sh --user --setupAllOfficiallySupportedApps'); \
+    echo; echo 'Listo. Busca Word, Excel o PowerPoint en el menu Inicio. Puedes cerrar esta ventana.'"
+
+info "<h3>¡Listo!</h3>
+<p>Word, Excel, PowerPoint y Outlook de escritorio ya estan en el menu <b>Inicio</b>.</p>
+<p>La maquina virtual se pausa sola cuando no la usas. La primera vez que abras
+una app puede tardar unos segundos en arrancar.</p>
+<p>Si instalas mas programas en Windows, vuelve a abrir este asistente para agregarlos.</p>"

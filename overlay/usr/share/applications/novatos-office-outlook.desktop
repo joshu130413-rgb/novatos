@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Outlook
+GenericName=Correo y calendario
+Comment=Correo y calendario (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://outlook.office.com/mail/ --no-first-run
+Icon=internet-mail
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;outlook;
+StartupNotify=true

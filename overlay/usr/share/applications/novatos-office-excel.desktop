@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Excel
+GenericName=Hojas de calculo
+Comment=Hojas de calculo (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://www.microsoft365.com/launch/excel --no-first-run
+Icon=x-office-spreadsheet
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;excel;
+StartupNotify=true

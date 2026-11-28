@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Microsoft 365
+Icon=applications-office
+Exec=microsoft-edge-stable --app=https://www.microsoft365.com/ --no-first-run

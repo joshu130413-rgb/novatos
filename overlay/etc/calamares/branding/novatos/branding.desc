@@ -1,0 +1,36 @@
+---
+componentName: novatos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 1000px,620px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         NovatOS
+    shortProductName:    NovatOS
+    version:             @VERSION@
+    shortVersion:        @VERSION@
+    versionedName:       NovatOS @VERSION@
+    shortVersionedName:  NovatOS @VERSION@
+    bootloaderEntryName: Ubuntu
+    productUrl:          https://ubuntu.com/
+    supportUrl:          https://askubuntu.com/
+    knownIssuesUrl:      https://discourse.ubuntu.com/
+    releaseNotesUrl:     https://discourse.ubuntu.com/
+
+images:
+    productLogo:         "logo.png"
+    productIcon:         "logo.png"
+    productWelcome:      "welcome.png"
+
+slideshow:               "show.qml"
+slideshowAPI:            1
+
+style:
+   SidebarBackground:        "#0B2A5B"
+   SidebarText:              "#FFFFFF"
+   SidebarTextCurrent:       "#FFFFFF"
+   SidebarBackgroundCurrent: "#0078D7"

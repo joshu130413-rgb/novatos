@@ -1,0 +1,24 @@
+#!/bin/bash
+T="Bienvenido a NovatOS"
+EN_VIVO=0; grep -qw 'boot=casper' /proc/cmdline && EN_VIVO=1
+OPCIONES=()
+[[ $EN_VIVO == 1 ]] && OPCIONES+=(instalar "Instalar NovatOS en este equipo")
+OPCIONES+=(m365 "Abrir Microsoft 365 en linea (Word, Excel, PowerPoint...)")
+[[ $EN_VIVO == 0 ]] && OPCIONES+=(winapps "Instalar Office de escritorio completo (WinApps)")
+OPCIONES+=(apps "Buscar e instalar mas aplicaciones (Discover)")
+OPCIONES+=(ajustes "Abrir la configuracion del sistema")
+
+while true; do
+    R=$(kdialog --title "$T" --geometry 560x360 --menu \
+"<h2>¡Bienvenido a NovatOS!</h2>
+<p>Tu nuevo sistema basado en Ubuntu 24.04 LTS.<br>
+Tus apps estan en el <b>dock</b> de abajo; el menu de aplicaciones esta en el logo <b>N</b> (arriba a la izquierda).</p>
+<p>¿Que quieres hacer?</p>" "${OPCIONES[@]}") || exit 0
+    case "$R" in
+        instalar) sudo -E /usr/local/bin/novatos-instalar & exit 0 ;;
+        m365)     microsoft-edge-stable --app=https://www.microsoft365.com/ & ;;
+        winapps)  novatos-office-escritorio & exit 0 ;;
+        apps)     plasma-discover & ;;
+        ajustes)  systemsettings & ;;
+    esac
+done

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Word
+GenericName=Procesador de textos
+Comment=Procesador de textos (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://www.microsoft365.com/launch/word --no-first-run
+Icon=x-office-document
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;word;
+StartupNotify=true

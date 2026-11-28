@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Bienvenida a NovatOS
+Comment=Primeros pasos y Microsoft 365
+Exec=novatos-bienvenida
+Icon=novatos
+Terminal=false
+Categories=System;

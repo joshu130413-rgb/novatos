@@ -1,0 +1,4 @@
+#!/bin/bash
+# Lanza el instalador grafico (Calamares) de NovatOS
+export BROWSER="sudo -H -u ${SUDO_USER:-novatos} microsoft-edge-stable"
+exec calamares -D6

@@ -1,0 +1,10 @@
+[KDE]
+LookAndFeelPackage=org.novatos.desktop
+widgetStyle=kvantum
+SingleClick=false
+
+[General]
+ColorScheme=WhiteSur
+
+[Icons]
+Theme=WhiteSur

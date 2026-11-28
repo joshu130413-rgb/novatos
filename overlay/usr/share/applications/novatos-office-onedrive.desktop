@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OneDrive
+GenericName=Archivos en la nube
+Comment=Archivos en la nube (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://onedrive.live.com/ --no-first-run
+Icon=folder-cloud
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;onedrive;
+StartupNotify=true

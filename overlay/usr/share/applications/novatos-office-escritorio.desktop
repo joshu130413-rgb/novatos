@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Instalar Office de escritorio
+GenericName=Asistente de WinApps
+Comment=Instala Word, Excel, PowerPoint y Outlook completos usando una maquina virtual de Windows integrada
+Exec=novatos-office-escritorio
+Icon=applications-office
+Terminal=false
+Categories=Office;System;
+Keywords=office;winapps;windows;word;excel;

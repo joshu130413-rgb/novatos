@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Teams
+GenericName=Reuniones y chat
+Comment=Reuniones y chat (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://teams.microsoft.com/ --no-first-run
+Icon=internet-chat
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;teams;
+StartupNotify=true

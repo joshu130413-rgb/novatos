@@ -1,0 +1,15 @@
+[org.kde.kdecoration2]
+library=org.kde.kwin.aurorae
+theme=__aurorae__svg__WhiteSur
+BorderSize=None
+BorderSizeAuto=false
+ButtonsOnLeft=XIA
+ButtonsOnRight=
+
+[Windows]
+Placement=Centered
+
+[Plugins]
+blurEnabled=true
+magiclampEnabled=true
+squashEnabled=false

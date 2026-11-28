@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=OneNote
+GenericName=Notas
+Comment=Notas (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://www.onenote.com/notebooks --no-first-run
+Icon=accessories-text-editor
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;onenote;
+StartupNotify=true

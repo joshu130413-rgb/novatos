@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Microsoft 365
+GenericName=Inicio de Microsoft 365
+Comment=Inicio de Microsoft 365 (Microsoft 365 en linea, inicia sesion con tu cuenta)
+Exec=microsoft-edge-stable --app=https://www.microsoft365.com/ --no-first-run
+Icon=applications-office
+Terminal=false
+Categories=Office;Microsoft365;
+Keywords=office;microsoft;365;inicio;
+StartupNotify=true

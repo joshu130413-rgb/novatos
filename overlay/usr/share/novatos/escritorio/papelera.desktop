@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Link
+Name=Papelera de reciclaje
+Icon=user-trash-full
+EmptyIcon=user-trash
+URL=trash:/
