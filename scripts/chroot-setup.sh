@@ -176,7 +176,7 @@ QUITAR=( 'openjdk-*' default-jre default-jre-headless
     libreoffice-wiki-publisher libreoffice-nlpsolver
     libreoffice-script-provider-js libreoffice-script-provider-bsh
     snapd thunderbird )
-INSTALADOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "${QUITAR[@]}" 2>/dev/null | awk '/^ii/ {print $2}')
+INSTALADOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "${QUITAR[@]}" 2>/dev/null | awk '/^ii/ {print $2}' || true)
 [[ -n "$INSTALADOS" ]] && $APT purge $INSTALADOS
 $APT autoremove --purge
 
