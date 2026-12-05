@@ -1,0 +1,41 @@
+# Une los trozos de iso/ y publica la ISO de NovatOS como Release descargable.
+name: Publicar ISO
+on:
+  push:
+    paths: ['iso/LISTO']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Reconstruir y verificar la ISO
+        run: |
+          cat iso/NovatOS-1.0-amd64.iso.part-* > "$RUNNER_TEMP/NovatOS-1.0-amd64.iso"
+          cp iso/NovatOS-1.0-amd64.iso.sha256 "$RUNNER_TEMP/"
+          cp iso/NOTAS.md "$RUNNER_TEMP/"
+          rm -rf iso .git
+          cd "$RUNNER_TEMP"
+          sha256sum -c NovatOS-1.0-amd64.iso.sha256
+
+      - name: Dividir en partes de menos de 2 GB (limite de GitHub)
+        run: |
+          cd "$RUNNER_TEMP"
+          sudo apt-get install -y -qq p7zip-full >/dev/null
+          7z a -t7z -mx=0 -v1900m NovatOS-1.0-amd64.7z NovatOS-1.0-amd64.iso NovatOS-1.0-amd64.iso.sha256
+          rm NovatOS-1.0-amd64.iso
+          ls -la
+
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release delete v1.0 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create v1.0 NovatOS-1.0-amd64.7z.* NovatOS-1.0-amd64.iso.sha256 \
+            --repo "$GITHUB_REPOSITORY" --title "NovatOS 1.0" --notes-file NOTAS.md
