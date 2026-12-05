@@ -1,0 +1,11 @@
+[Unit]
+Description=NovatOS: ajustes de la sesion de prueba (USB)
+ConditionKernelCommandLine=boot=casper
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/novatos-sesion-prueba
+
+[Install]
+WantedBy=graphical.target
