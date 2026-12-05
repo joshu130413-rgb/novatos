@@ -122,7 +122,7 @@ done
 
 log "Comprimiendo el sistema (squashfs)"
 mksquashfs "$CHROOT" "$IMAGE/casper/filesystem.squashfs" \
-    -noappend -comp xz -Xbcj x86 -Xdict-size 100% -b 1M -e boot/efi -wildcards -e 'tmp/*' -quiet
+    -noappend -comp xz -Xbcj x86 -Xdict-size 100% -b 1M -e boot/efi -wildcards -e 'tmp/*' -e 'boot/initrd.img*' -quiet
 du -sx --block-size=1 "$CHROOT" | cut -f1 > "$IMAGE/casper/filesystem.size"
 
 echo "NovatOS ${NOVATOS_VERSION} \"basado en Ubuntu ${UBUNTU_SUITE}\" - amd64 ($(date +%Y%m%d))" \

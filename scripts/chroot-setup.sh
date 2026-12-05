@@ -202,6 +202,21 @@ path-exclude=/usr/share/locale/*
 path-include=/usr/share/locale/es*
 path-include=/usr/share/locale/en*
 path-include=/usr/share/locale/locale.alias
+# Firmware que nunca se usa en un PC: switches/servidores de centro de datos,
+# chips ARM de moviles (Qualcomm SoC, Nvidia Tegra) y GPUs de servidor
+path-exclude=/usr/lib/firmware/mellanox/*
+path-exclude=/usr/lib/firmware/mrvl/prestera/*
+path-exclude=/usr/lib/firmware/netronome/*
+path-exclude=/usr/lib/firmware/qed/*
+path-exclude=/usr/lib/firmware/qcom/*
+path-exclude=/usr/lib/firmware/nvidia/gk20a/*
+path-exclude=/usr/lib/firmware/nvidia/gm20b/*
+path-exclude=/usr/lib/firmware/nvidia/gp10b/*
+path-exclude=/usr/lib/firmware/nvidia/ga100/*
+path-exclude=/usr/lib/firmware/nvidia/gh100/*
+path-exclude=/usr/lib/firmware/nvidia/gb100/*
+path-exclude=/usr/lib/firmware/nvidia/gv100/*
+path-exclude=/usr/lib/firmware/nvidia/gp100/*
 path-exclude=/usr/share/qt5/translations/*
 path-include=/usr/share/qt5/translations/*_es.qm
 path-include=/usr/share/qt5/translations/*_en.qm
@@ -211,6 +226,22 @@ find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
 rm -rf /usr/share/man/* /usr/share/info/*
 find /usr/share/help -mindepth 1 -maxdepth 1 ! -name es ! -name C -exec rm -rf {} + 2>/dev/null || true
 find /usr/share/locale -mindepth 1 -maxdepth 1 -type d ! -name 'es*' ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+for d in mellanox mrvl/prestera netronome qed qcom nvidia/gk20a nvidia/gm20b nvidia/gp10b \
+         nvidia/ga100 nvidia/gh100 nvidia/gb100 nvidia/gv100 nvidia/gp100; do
+    rm -rf "/usr/lib/firmware/$d"
+done
+
+# Un solo kernel (el mas nuevo) y sin cabeceras: los drivers que las
+# necesiten (p. ej. Nvidia propietario) las instalan solos
+KACTUAL=$(ls -1 /boot/vmlinuz-* | sort -V | tail -1 | sed 's|/boot/vmlinuz-||')
+apt-mark manual linux-image-generic linux-firmware >/dev/null
+VIEJOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' 'linux-image-[0-9]*' 'linux-modules-*' \
+         'linux-headers-*' 'linux-hwe-*' 2>/dev/null | awk '/^ii/ {print $2}' \
+         | grep -v -- "$KACTUAL" || true)
+$APT purge linux-generic linux-headers-generic $VIEJOS || true
+$APT autoremove --purge
+dpkg -l "linux-image-$KACTUAL" "linux-modules-extra-$KACTUAL" | grep -q ^ii
+
 find /usr/share/qt5/translations -type f ! -name '*_es.qm' ! -name '*_en.qm' -delete 2>/dev/null || true
 
 # ------------------------------------------------------------- limpieza ---
