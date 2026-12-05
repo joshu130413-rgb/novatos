@@ -109,6 +109,13 @@ hplip
 sane-utils
 sane-airscan
 # Wifi, Bluetooth y otros: linux-firmware (incluido con linux-generic)
+# Maquinas virtuales (VirtualBox, VMware, QEMU/KVM): pantalla automatica,
+# portapapeles compartido y raton integrado
+virtualbox-guest-utils
+virtualbox-guest-x11
+open-vm-tools-desktop
+spice-vdagent
+qemu-guest-agent
 
 # --- WinApps (Office de escritorio) ---
 # Docker y FreeRDP NO vienen preinstalados: el asistente
