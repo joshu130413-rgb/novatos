@@ -172,13 +172,16 @@ QUITAR=( 'openjdk-*' default-jre default-jre-headless
     bpftrace bpfcc-tools 'libbpfcc*' python3-bpfcc libclang-cpp18 libclang1-18 libllvm18
     docker.io docker-compose-v2 containerd runc freerdp3-x11
     ibus ibus-data ibus-gtk3 ibus-gtk4 ibus-gtk
-    'libreoffice-base*' libreoffice-draw libreoffice-math libreoffice-sdbc-hsqldb
+    libreoffice-base libreoffice-base-drivers 'libreoffice-report-builder*'
+    'libreoffice-sdbc-*' libreoffice-draw libreoffice-math
     libreoffice-wiki-publisher libreoffice-nlpsolver
     libreoffice-script-provider-js libreoffice-script-provider-bsh
     snapd thunderbird )
 INSTALADOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "${QUITAR[@]}" 2>/dev/null | awk '/^ii/ {print $2}' || true)
 [[ -n "$INSTALADOS" ]] && $APT purge $INSTALADOS
 $APT autoremove --purge
+$APT install libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf5 \
+    libreoffice-l10n-es libreoffice-help-es
 
 # Restos de los temas estilo Windows que ya no se usan
 rm -rf /usr/share/icons/We10X* /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.* \
