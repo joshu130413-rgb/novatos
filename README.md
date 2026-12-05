@@ -1,12 +1,13 @@
 # NovatOS
 
-Distribución Linux basada en **Ubuntu 24.04 LTS** con un escritorio **KDE Plasma** con aspecto de macOS y **Microsoft 365** listo para usar.
+Distribución Linux basada en **Ubuntu 24.04 LTS** con un escritorio **KDE Plasma** con aspecto de Windows 11, ligero para equipos antiguos, y **Microsoft 365** listo para usar.
 
 ## Qué incluye
 
 | | |
 |---|---|
-| **Escritorio** | KDE Plasma 5.27 con el tema WhiteSur (estilo macOS): dock centrado abajo con efecto de zoom (Latte Dock), barra superior con menú global y reloj, y los botones de cerrar, minimizar y maximizar a la izquierda |
+| **Escritorio** | KDE Plasma 5.27 con aspecto de Windows 11: barra de tareas centrada con el botón Inicio, ventanas con esquinas redondeadas y botones minimizar/maximizar/cerrar a la derecha, iconos y cursores estilo Fluent y fondo propio de NovatOS |
+| **Ligero** | El tema viene aplicado de fábrica desde el primer arranque (sin programas extra en segundo plano), sin indexador de archivos y con efectos que se apagan solos en tarjetas gráficas lentas |
 | **Microsoft 365 (web)** | Word, Excel, PowerPoint, Outlook, OneNote, OneDrive y Teams como apps en el menú Inicio (se abren en Microsoft Edge) |
 | **Office de escritorio** | El asistente *Instalar Office de escritorio* crea una máquina virtual de Windows con [WinApps](https://github.com/winapps-org/winapps), y las apps de Office aparecen integradas en el escritorio |
 | **Apps** | Microsoft Edge, LibreOffice, Dolphin (explorador de archivos), VLC, Discover (tienda de apps con Flatpak) y Konsole |

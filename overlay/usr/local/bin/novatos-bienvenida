@@ -12,7 +12,8 @@ while true; do
     R=$(kdialog --title "$T" --geometry 560x360 --menu \
 "<h2>¡Bienvenido a NovatOS!</h2>
 <p>Tu nuevo sistema basado en Ubuntu 24.04 LTS.<br>
-Tus apps estan en el <b>dock</b> de abajo; el menu de aplicaciones esta en el logo <b>N</b> (arriba a la izquierda).</p>
+Tus apps estan en la <b>barra de tareas</b> de abajo; el menu Inicio esta en el logo <b>N</b>
+(o pulsa la tecla <b>Super</b>).</p>
 <p>¿Que quieres hacer?</p>" "${OPCIONES[@]}") || exit 0
     case "$R" in
         instalar) sudo -E /usr/local/bin/novatos-instalar & exit 0 ;;

@@ -2,22 +2,22 @@
 widgetStyle=kvantum
 
 [kdeglobals][General]
-ColorScheme=WhiteSur
+ColorScheme=Win11OSLight
 
 [kdeglobals][Icons]
-Theme=WhiteSur
+Theme=Win11
 
 [plasmarc][Theme]
-name=WhiteSur
+name=Win11OS-light
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WhiteSur
-ButtonsOnLeft=XIA
-ButtonsOnRight=
+theme=__aurorae__svg__Win11OS-light
+ButtonsOnLeft=
+ButtonsOnRight=IAX
 
 [kcminputrc][Mouse]
-cursorTheme=WhiteSur-cursors
+cursorTheme=Fluent-cursors
 
 [Wallpaper]
 Image=NovatOS

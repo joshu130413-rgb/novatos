@@ -2,7 +2,7 @@
   "KPlugin": {
     "Id": "org.novatos.desktop",
     "Name": "NovatOS",
-    "Description": "Escritorio NovatOS (estilo macOS con dock y barra superior)",
+    "Description": "Escritorio NovatOS (barra de tareas centrada, estilo Windows 11)",
     "Authors": [ { "Name": "NovatOS" } ],
     "Category": "",
     "License": "GPL-3.0",

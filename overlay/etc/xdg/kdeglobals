@@ -2,9 +2,14 @@
 LookAndFeelPackage=org.novatos.desktop
 widgetStyle=kvantum
 SingleClick=false
+AnimationDurationFactor=0.5
 
 [General]
-ColorScheme=WhiteSur
+ColorScheme=Win11OSLight
+AccentColor=0,103,192
+font=Noto Sans,10,-1,5,50,0,0,0,0,0
+menuFont=Noto Sans,10,-1,5,50,0,0,0,0,0
+toolBarFont=Noto Sans,10,-1,5,50,0,0,0,0,0
 
 [Icons]
-Theme=WhiteSur
+Theme=Win11

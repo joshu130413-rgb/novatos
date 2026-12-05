@@ -1,27 +1,46 @@
-// Distribucion inicial del escritorio NovatOS (estilo macOS):
-// barra superior con menu de apps, menu global, bandeja y reloj.
-// El dock inferior lo pone Latte Dock (~/.config/latte/NovatOS.layout.latte).
+// Distribucion inicial del escritorio NovatOS (estilo Windows 11):
+// una sola barra de tareas abajo, con Inicio y las apps centradas,
+// y la bandeja, el reloj y "mostrar escritorio" a la derecha.
 var barra = new Panel;
-barra.location = "top";
-barra.height = 2 * Math.floor(gridUnit * 1.4 / 2) + 2;
+barra.location = "bottom";
+barra.height = 2 * Math.floor(gridUnit * 2.4 / 2);
 barra.hiding = "none";
 
-var menu = barra.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"];
-menu.writeConfig("icon", "novatos");
-menu.currentConfigGroup = ["Shortcuts"];
-menu.writeConfig("global", "Alt+F1");
+barra.addWidget("org.kde.plasma.panelspacer");
 
-barra.addWidget("org.kde.plasma.appmenu");
+var inicio = barra.addWidget("org.kde.plasma.kickoff");
+inicio.currentConfigGroup = ["General"];
+inicio.writeConfig("icon", "novatos");
+inicio.writeConfig("favoritesDisplay", "0");
+inicio.writeConfig("applicationsDisplay", "0");
+inicio.currentConfigGroup = ["Shortcuts"];
+inicio.writeConfig("global", "Alt+F1");
+
+var tareas = barra.addWidget("org.kde.plasma.icontasks");
+tareas.currentConfigGroup = ["General"];
+tareas.writeConfig("launchers", [
+    "applications:org.kde.dolphin.desktop",
+    "applications:microsoft-edge.desktop",
+    "applications:novatos-office-word.desktop",
+    "applications:novatos-office-excel.desktop",
+    "applications:novatos-office-powerpoint.desktop",
+    "applications:novatos-office-outlook.desktop",
+    "applications:org.kde.discover.desktop"
+].join(","));
+tareas.writeConfig("indicateAudioStreams", "true");
+tareas.writeConfig("iconSpacing", "2");
+tareas.writeConfig("maxStripes", "1");
+
 barra.addWidget("org.kde.plasma.panelspacer");
 barra.addWidget("org.kde.plasma.systemtray");
 
 var reloj = barra.addWidget("org.kde.plasma.digitalclock");
 reloj.currentConfigGroup = ["Appearance"];
 reloj.writeConfig("showDate", "true");
-reloj.writeConfig("dateFormat", "custom");
-reloj.writeConfig("customDateFormat", "ddd d MMM");
-reloj.writeConfig("dateDisplayFormat", "BesideTime");
+reloj.writeConfig("dateFormat", "shortDate");
+reloj.writeConfig("dateDisplayFormat", "BelowTime");
+
+barra.addWidget("org.kde.plasma.showdesktop");
 
 var escritorios = desktopsForActivity(currentActivity());
 for (var i = 0; i < escritorios.length; i++) {
@@ -29,4 +48,6 @@ for (var i = 0; i < escritorios.length; i++) {
     d.wallpaperPlugin = "org.kde.image";
     d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"];
     d.writeConfig("Image", "file:///usr/share/wallpapers/NovatOS/");
+    d.currentConfigGroup = ["General"];
+    d.writeConfig("iconSize", "1");
 }

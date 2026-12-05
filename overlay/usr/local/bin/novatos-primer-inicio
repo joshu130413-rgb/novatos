@@ -1,29 +1,25 @@
 #!/bin/bash
-# Se ejecuta en cada inicio de sesion de Plasma; aplica el aspecto la primera vez.
-MARCA="$HOME/.config/novatos-primer-inicio-v1"
+# Se ejecuta al iniciar sesion. El aspecto del escritorio ya viene aplicado
+# por el sistema (/etc/xdg); aqui solo se ponen los iconos del escritorio
+# la primera vez y se muestra la bienvenida. No queda nada en segundo plano.
 EN_VIVO=0; grep -qw 'boot=casper' /proc/cmdline && EN_VIVO=1
 
-if [[ ! -e "$MARCA" ]]; then
-    # Colores, tema de Plasma y cursor (equivale a elegir el tema en Preferencias)
-    plasma-apply-colorscheme WhiteSur     >/dev/null 2>&1 || true
-    plasma-apply-desktoptheme WhiteSur   >/dev/null 2>&1 || true
-    plasma-apply-cursortheme WhiteSur-cursors   >/dev/null 2>&1 || true
-    [[ -x /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons ]] && \
-        /usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons WhiteSur >/dev/null 2>&1 || true
-    plasma-apply-wallpaperimage /usr/share/wallpapers/NovatOS >/dev/null 2>&1 || true
-    qdbus org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
-    # Arrancar el dock si aun no esta abierto
-    pgrep -x latte-dock >/dev/null || (latte-dock >/dev/null 2>&1 &)
-
-    # Iconos del escritorio: Este equipo, Documentos, Papelera
-    DESK="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Escritorio")"
-    mkdir -p "$DESK"
-    cp -n /usr/share/novatos/escritorio/*.desktop "$DESK"/ 2>/dev/null
-    if [[ $EN_VIVO == 1 ]]; then
-        cp -f /usr/share/applications/novatos-instalar.desktop "$DESK"/
-    fi
-    chmod +x "$DESK"/*.desktop 2>/dev/null
-    mkdir -p "$(dirname "$MARCA")" && touch "$MARCA"
-    sleep 4
-    novatos-bienvenida &
+if [[ $EN_VIVO == 1 ]]; then
+    # Sesion de prueba: el usuario no tiene contraseña, asi que nunca se bloquea
+    kwriteconfig5 --file kscreenlockerrc --group Daemon --key Autolock false
+    kwriteconfig5 --file kscreenlockerrc --group Daemon --key LockOnResume false
+    kwriteconfig5 --file powermanagementprofilesrc --group AC --group SuspendSession --key idleTime 0 2>/dev/null
+    qdbus org.freedesktop.ScreenSaver /ScreenSaver configure >/dev/null 2>&1 || true
 fi
+
+MARCA="$HOME/.config/novatos-primer-inicio-v2"
+[[ -e "$MARCA" ]] && exit 0
+
+DESK="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Escritorio")"
+mkdir -p "$DESK"
+cp -n /usr/share/novatos/escritorio/*.desktop "$DESK"/ 2>/dev/null
+[[ $EN_VIVO == 1 ]] && cp -f /usr/share/applications/novatos-instalar.desktop "$DESK"/
+chmod +x "$DESK"/*.desktop 2>/dev/null
+mkdir -p "$(dirname "$MARCA")" && touch "$MARCA"
+sleep 3
+exec novatos-bienvenida

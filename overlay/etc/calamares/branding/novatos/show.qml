@@ -20,7 +20,7 @@ Presentation {
             anchors.centerIn: parent; width: parent.width * 0.8
             horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap
             color: "white"; font.pixelSize: 26
-            text: "<b>Bienvenido a NovatOS</b><br><br>Un escritorio elegante y conocido: dock con tus apps abajo, barra superior y botones de ventana a la izquierda."
+            text: "<b>Bienvenido a NovatOS</b><br><br>Un escritorio elegante y conocido: barra de tareas centrada, menu Inicio y ventanas con esquinas redondeadas, ligero incluso en equipos antiguos."
         }
     }
     Slide {

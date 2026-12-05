@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ============================================================================
 #  NovatOS - script de construccion de la ISO
-#  Base: Ubuntu 24.04 LTS (noble) + KDE Plasma con aspecto tipo macOS
+#  Base: Ubuntu 24.04 LTS (noble) + KDE Plasma con aspecto tipo Windows 11
 #
 #  Uso (en Ubuntu/Debian, como root):
 #      sudo ./build.sh
@@ -63,9 +63,9 @@ mkdir -p "$SRC"
 clone() { # repo destino
     [[ -d "$SRC/$2" ]] || git clone -q --depth 1 "https://github.com/$1" "$SRC/$2"
 }
-clone vinceliuice/WhiteSur-kde          WhiteSur-kde
-clone vinceliuice/WhiteSur-icon-theme   WhiteSur-icon-theme
-clone vinceliuice/WhiteSur-cursors      WhiteSur-cursors
+clone yeyushengfan258/Win11OS-kde       Win11OS-kde
+clone yeyushengfan258/Win11-icon-theme  Win11-icon-theme
+clone vinceliuice/Fluent-icon-theme     Fluent-icon-theme
 clone winapps-org/winapps               winapps
 
 log "Generando logotipos de NovatOS"

@@ -32,10 +32,7 @@ wireplumber
 zram-config
 unattended-upgrades
 
-# --- Escritorio KDE Plasma (aspecto tipo macOS) ---
-latte-dock
-appmenu-gtk3-module
-appmenu-gtk2-module
+# --- Escritorio KDE Plasma (aspecto tipo Windows 11) ---
 kde-plasma-desktop
 sddm
 plasma-nm

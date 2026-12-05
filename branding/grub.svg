@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#001233"/>
+      <stop offset="0.55" stop-color="#003A8C"/>
+      <stop offset="1" stop-color="#0078D7"/>
+    </linearGradient>
+    <radialGradient id="nova" cx="0.62" cy="0.42" r="0.45">
+      <stop offset="0" stop-color="#9BE7FF" stop-opacity="0.95"/>
+      <stop offset="0.25" stop-color="#2AA8FF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0050C8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#BFEFFF" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <rect width="1920" height="1080" fill="url(#nova)"/>
+  <g transform="rotate(-18 1190 454)">
+    <rect x="200" y="446" width="2000" height="16" fill="url(#beam)"/>
+    <rect x="400" y="500" width="1600" height="6" fill="url(#beam)"/>
+    <rect x="300" y="396" width="1800" height="4" fill="url(#beam)"/>
+  </g>
+  <path d="M1190 290 l26 138 138 26 -138 26 -26 138 -26 -138 -138 -26 138 -26 Z" fill="#FFFFFF" opacity="0.92"/>
+  <circle cx="1190" cy="454" r="30" fill="#FFFFFF"/>
+</svg>

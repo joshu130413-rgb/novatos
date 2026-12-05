@@ -1,15 +1,25 @@
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__WhiteSur
+theme=__aurorae__svg__Win11OS-light
 BorderSize=None
 BorderSizeAuto=false
-ButtonsOnLeft=XIA
-ButtonsOnRight=
+ButtonsOnLeft=
+ButtonsOnRight=IAX
 
 [Windows]
 Placement=Centered
 
+[Compositing]
+# Ligero para equipos antiguos: si la tarjeta grafica es lenta,
+# KWin desactiva los efectos automaticamente
+LatencyPolicy=Low
+AnimationSpeed=2
+
 [Plugins]
-blurEnabled=true
-magiclampEnabled=true
-squashEnabled=false
+blurEnabled=false
+contrastEnabled=false
+magiclampEnabled=false
+squashEnabled=true
+slidingpopupsEnabled=true
+kwin4_effect_scaleEnabled=true
+desktopchangeosdEnabled=false

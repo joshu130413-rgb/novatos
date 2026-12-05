@@ -10,5 +10,5 @@ r logo.svg 64 64   logo-64.png
 r logo.svg 48 48   logo-48.png
 r wallpaper.svg 1920 1080 wallpaper-1920x1080.png
 r wallpaper.svg 3840 2160 wallpaper-3840x2160.png
-r wallpaper.svg 1920 1080 grub-background.png
+r grub.svg 1920 1080 grub-background.png
 cp "$SRC"/*.svg "$DST/"

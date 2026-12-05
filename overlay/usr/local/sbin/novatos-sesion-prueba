@@ -1,6 +1,13 @@
 #!/bin/sh
-# Solo en la sesion de prueba (USB): sin bloqueo de pantalla, porque el
-# usuario de prueba no tiene contraseña y podria quedarse fuera.
+# Solo en la sesion de prueba (USB): sin bloqueo de pantalla ni suspension,
+# porque el usuario de prueba no tiene contraseña y podria quedarse fuera.
+# /etc en la sesion de prueba vive en RAM: esto no afecta al sistema instalado.
+cat >> /etc/xdg/kscreenlockerrc <<CFG
+
+[Daemon]
+Autolock=false
+LockOnResume=false
+CFG
 . /etc/casper.conf 2>/dev/null
 U="${USERNAME:-novatos}"
 H=$(getent passwd "$U" | cut -d: -f6)

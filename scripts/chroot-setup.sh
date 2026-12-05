@@ -65,17 +65,45 @@ log "Instalando paquetes de NovatOS (esto tarda)"
 mapfile -t PKGS < <(grep -vE '^\s*(#|$)' "$S/config/packages.list")
 $APT install "${PKGS[@]}" microsoft-edge-stable
 
-# ------------------------------------------------- temas tipo Windows 10 ---
-log "Instalando tema WhiteSur (estilo macOS): ventanas, iconos y cursores"
-( cd "$S/src/WhiteSur-kde" && bash ./install.sh >/dev/null )
-# -p: usa el logo de KDE en lugar del logo de Apple
-( cd "$S/src/WhiteSur-icon-theme" && bash ./install.sh -d /usr/share/icons -p >/dev/null )
-( cd "$S/src/WhiteSur-cursors" && cp -r dist /usr/share/icons/WhiteSur-cursors )
-rm -rf /usr/share/sddm/themes/WhiteSur
-cp -r "$S/src/WhiteSur-kde/sddm/WhiteSur-5.0" /usr/share/sddm/themes/WhiteSur
-cp "$S/branding/wallpaper-1920x1080.png" /usr/share/sddm/themes/WhiteSur/background.png
-sed -i 's/^background=.*/background=background.png/' /usr/share/sddm/themes/WhiteSur/theme.conf
-rm -f /usr/share/sddm/themes/WhiteSur/theme.conf.user
+# ------------------------------------------------ tema estilo Windows 11 ---
+# Todo queda instalado como tema del sistema (no se aplica con scripts al
+# iniciar sesion): el aspecto esta activo desde el primer arranque.
+log "Instalando tema estilo Windows 11: ventanas, iconos y cursores"
+T11="$S/src/Win11OS-kde"
+install -d /usr/share/aurorae/themes /usr/share/color-schemes /usr/share/Kvantum \
+           /usr/share/plasma/desktoptheme
+cp -r "$T11/aurorae/Win11OS-light"            /usr/share/aurorae/themes/
+cp    "$T11/color-schemes/Win11OSLight.colors" /usr/share/color-schemes/
+cp -r "$T11/Kvantum/Win11OS-light"            /usr/share/Kvantum/
+cp -r "$T11/plasma/desktoptheme/Win11OS-light" /usr/share/plasma/desktoptheme/
+rm -f /usr/share/plasma/desktoptheme/Win11OS-light/icons/start.svg
+
+# Iconos: solo la variante clara; iconos de la barra en gris oscuro
+( cd "$S/src/Win11-icon-theme" && bash ./install.sh -d /usr/share/icons >/dev/null )
+rm -rf /usr/share/icons/Win11-dark
+sed -i "s/#f2f2f2/#363636/g" /usr/share/icons/Win11/status/{16,22,24,32}/*.svg 2>/dev/null || true
+sed -i 's/^Comment=.*/Comment=Iconos de NovatOS/' /usr/share/icons/Win11/index.theme
+# Sin logotipos de otras marcas: el boton Inicio usa el logo de NovatOS
+find /usr/share/icons/Win11 \( -name 'start-here*' -o -name 'distributor-logo-window*' \
+     -o -name '*apple*' \) -exec rm -f {} +
+for d in 16 22 24 32; do
+    install -D -m644 "$S/branding/logo.svg" "/usr/share/icons/Win11/places/$d/start-here.svg"
+    ln -sf start-here.svg "/usr/share/icons/Win11/places/$d/start-here-kde.svg"
+done
+gtk-update-icon-cache -q /usr/share/icons/Win11 || true
+
+# Cursores estilo Windows 11
+rm -rf /usr/share/icons/Fluent-cursors
+cp -r "$S/src/Fluent-icon-theme/cursors/dist" /usr/share/icons/Fluent-cursors
+sed -i 's/^Name=.*/Name=Fluent-cursors/' /usr/share/icons/Fluent-cursors/index.theme 2>/dev/null || true
+mkdir -p /usr/share/icons/default
+printf '[Icon Theme]\nInherits=Fluent-cursors\n' > /usr/share/icons/default/index.theme
+
+# Pantalla de inicio de sesion estilo Windows 11 con el fondo de NovatOS
+rm -rf /usr/share/sddm/themes/NovatOS
+cp -r "$T11/sddm-light/5.0/Win11OS-light" /usr/share/sddm/themes/NovatOS
+cp "$S/branding/wallpaper-1920x1080.png" /usr/share/sddm/themes/NovatOS/background.jpg
+rm -f /usr/share/sddm/themes/NovatOS/theme.conf.user /usr/share/sddm/themes/NovatOS/Preview.png
 
 # ------------------------------------------------------------- branding ---
 log "Aplicando la marca NovatOS"
@@ -134,13 +162,13 @@ rm -rf /etc/calamares/branding/lubuntu
 install -d /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/10-novatos.conf <<EOF
 [Theme]
-Current=WhiteSur
-CursorTheme=WhiteSur-cursors
+Current=NovatOS
+CursorTheme=Fluent-cursors
 
 [General]
 Numlock=on
 EOF
-[[ -d /usr/share/sddm/themes/WhiteSur ]] || sed -i 's/^Current=.*/Current=breeze/' /etc/sddm.conf.d/10-novatos.conf
+[[ -d /usr/share/sddm/themes/NovatOS ]] || sed -i 's/^Current=.*/Current=breeze/' /etc/sddm.conf.d/10-novatos.conf
 
 # GRUB del sistema instalado
 install -d /etc/default/grub.d
@@ -160,10 +188,6 @@ export BUILD_SYSTEM="Ubuntu"
 export FLAVOUR="NovatOS"
 EOF
 
-# Dock estilo macOS (Latte) al iniciar sesion
-install -m644 /usr/share/applications/org.kde.latte-dock.desktop /etc/xdg/autostart/org.kde.latte-dock.desktop
-sed -i "s|launchers59=.*|launchers59=applications:org.kde.dolphin.desktop,applications:microsoft-edge.desktop,applications:novatos-office-word.desktop,applications:novatos-office-excel.desktop,applications:novatos-office-powerpoint.desktop,applications:novatos-office-outlook.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop,applications:org.kde.konsole.desktop|" /etc/skel/.config/latte/NovatOS.layout.latte
-
 # ------------------------------------------- sistema limpio y ligero ---
 log "Quitando software que no se usa"
 QUITAR=( 'openjdk-*' default-jre default-jre-headless
@@ -176,18 +200,29 @@ QUITAR=( 'openjdk-*' default-jre default-jre-headless
     'libreoffice-sdbc-*' libreoffice-draw libreoffice-math
     libreoffice-wiki-publisher libreoffice-nlpsolver
     libreoffice-script-provider-js libreoffice-script-provider-bsh
-    snapd thunderbird )
+    snapd thunderbird latte-dock appmenu-gtk3-module appmenu-gtk2-module )
 INSTALADOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "${QUITAR[@]}" 2>/dev/null | awk '/^ii/ {print $2}' || true)
 [[ -n "$INSTALADOS" ]] && $APT purge $INSTALADOS
 $APT autoremove --purge
 $APT install libreoffice-writer libreoffice-calc libreoffice-impress libreoffice-kf5 \
     libreoffice-l10n-es libreoffice-help-es
 
-# Restos de los temas estilo Windows que ya no se usan
-rm -rf /usr/share/icons/We10X* /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.* \
+# Restos de temas anteriores que ya no se usan
+rm -rf /usr/share/icons/WhiteSur* /usr/share/aurorae/themes/WhiteSur* \
+       /usr/share/plasma/desktoptheme/WhiteSur* /usr/share/plasma/look-and-feel/com.github.vinceliuice.WhiteSur* \
+       /usr/share/color-schemes/WhiteSur* /usr/share/Kvantum/WhiteSur* /usr/share/wallpapers/WhiteSur* \
+       /usr/share/sddm/themes/WhiteSur /usr/share/plasma/layout-templates/*WhiteSur* \
+       /etc/xdg/autostart/org.kde.latte-dock.desktop /etc/skel/.config/latte /etc/skel/.config/lattedockrc \
+       /usr/share/icons/We10X* /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.* \
        /usr/share/plasma/desktoptheme/Win10OS* /usr/share/aurorae/themes/Win10OS* \
        /usr/share/color-schemes/Win10OS* /usr/share/Kvantum/Win10OS* \
        /usr/share/wallpapers/Win10OS* /usr/share/sddm/themes/Win10OS
+
+# Menos procesos al iniciar sesion (equipos antiguos): sin el aviso de
+# actualizaciones de Discover (las de seguridad se instalan solas) ni el
+# indexador de archivos
+rm -f /etc/xdg/autostart/org.kde.discover.notifier.desktop \
+      /etc/xdg/autostart/baloo_file.desktop
 
 # Solo español e ingles; sin documentacion ni manuales (tambien en futuras instalaciones)
 cat > /etc/dpkg/dpkg.cfg.d/90-novatos-ligero <<'DPKG'
