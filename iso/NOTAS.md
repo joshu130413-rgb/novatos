@@ -16,7 +16,7 @@ Descarga **`NovatOS-1.0-amd64.iso`** (1,9 GB). Es una ISO unica, lista para usar
 - Desactiva **Secure Boot** en la BIOS antes de arrancar desde la USB.
 
 ### Sesion de prueba
-La sesion de prueba ya no se bloquea sola. Si alguna vez pide contraseña, dejala vacia y pulsa Enter.
+La sesion de prueba ya no se bloquea sola.
 
 ### VirtualBox
 Tipo **Linux / Ubuntu (64-bit)**, 4 GB de RAM, 2 CPUs, disco de 25 GB, grafico **VMSVGA**.
