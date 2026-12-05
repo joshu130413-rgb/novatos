@@ -35,6 +35,8 @@ if [[ -s "$S/host-ca.crt" ]]; then
     echo "Acquire::https::CAInfo \"$S/host-ca.crt\";" > /etc/apt/apt.conf.d/99novatos-build-ca
 fi
 
+# El repositorio de Edge se agrega mas abajo, cuando ya hay curl y gnupg
+rm -f /etc/apt/sources.list.d/microsoft-edge*.list
 $APT update
 $APT install --no-install-recommends ca-certificates gnupg curl apt-utils \
     debconf-utils systemd-sysv dbus
