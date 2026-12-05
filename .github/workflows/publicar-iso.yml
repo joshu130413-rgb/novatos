@@ -1,7 +1,9 @@
-# Une los trozos de iso/ y publica la ISO de NovatOS como Release descargable.
+# Une los trozos de iso/ (rama temporal "subir-iso") y publica la ISO de
+# NovatOS como un unico archivo descargable en Releases.
 name: Publicar ISO
 on:
   push:
+    branches: ['subir-iso']
     paths: ['iso/LISTO']
   workflow_dispatch:
 
@@ -17,25 +19,16 @@ jobs:
       - name: Reconstruir y verificar la ISO
         run: |
           cat iso/NovatOS-1.0-amd64.iso.part-* > "$RUNNER_TEMP/NovatOS-1.0-amd64.iso"
-          cp iso/NovatOS-1.0-amd64.iso.sha256 "$RUNNER_TEMP/"
-          cp iso/NOTAS.md "$RUNNER_TEMP/"
-          rm -rf iso .git
+          cp iso/NovatOS-1.0-amd64.iso.sha256 iso/NOTAS.md "$RUNNER_TEMP/"
           cd "$RUNNER_TEMP"
           sha256sum -c NovatOS-1.0-amd64.iso.sha256
+          ls -la NovatOS-1.0-amd64.iso
 
-      - name: Dividir en partes de menos de 2 GB (limite de GitHub)
-        run: |
-          cd "$RUNNER_TEMP"
-          sudo apt-get install -y -qq p7zip-full >/dev/null
-          7z a -t7z -mx=0 -v1900m NovatOS-1.0-amd64.7z NovatOS-1.0-amd64.iso NovatOS-1.0-amd64.iso.sha256
-          rm NovatOS-1.0-amd64.iso
-          ls -la
-
-      - name: Publicar Release
+      - name: Publicar Release (un solo archivo .iso)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP"
           gh release delete v1.0 --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create v1.0 NovatOS-1.0-amd64.7z.* NovatOS-1.0-amd64.iso.sha256 \
-            --repo "$GITHUB_REPOSITORY" --title "NovatOS 1.0" --notes-file NOTAS.md
+          gh release create v1.0 NovatOS-1.0-amd64.iso NovatOS-1.0-amd64.iso.sha256 \
+            --repo "$GITHUB_REPOSITORY" --target main --title "NovatOS 1.0" --notes-file NOTAS.md
