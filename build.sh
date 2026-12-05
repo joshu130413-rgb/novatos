@@ -78,6 +78,8 @@ rm -rf "$STAGE"
 mkdir -p "$STAGE"
 cp -a "$ROOT_DIR/config" "$ROOT_DIR/scripts" "$SRC" "$WORK/branding" "$STAGE/"
 cp -a "$ROOT_DIR/overlay" "$STAGE/overlay"
+# Certificados del equipo (por si hay un proxy HTTPS); solo durante la construccion
+cp -L "${SSL_CERT_FILE:-/etc/ssl/certs/ca-certificates.crt}" "$STAGE/host-ca.crt" 2>/dev/null || true
 
 # ------------------------------------------------------- montar y configurar
 mount --bind /dev     "$CHROOT/dev"

@@ -29,6 +29,12 @@ Pin: release *
 Pin-Priority: -10
 EOF
 
+# Certificados del equipo de construccion (proxy HTTPS); se quitan al final
+if [[ -s "$S/host-ca.crt" ]]; then
+    export CURL_CA_BUNDLE="$S/host-ca.crt"
+    echo "Acquire::https::CAInfo \"$S/host-ca.crt\";" > /etc/apt/apt.conf.d/99novatos-build-ca
+fi
+
 $APT update
 $APT install --no-install-recommends ca-certificates gnupg curl apt-utils \
     debconf-utils systemd-sysv dbus
@@ -281,6 +287,7 @@ find /usr/share/qt5/translations -type f ! -name '*_es.qm' ! -name '*_en.qm' -de
 
 # ------------------------------------------------------------- limpieza ---
 log "Limpiando"
+rm -f /etc/apt/apt.conf.d/99novatos-build-ca
 $APT autoremove --purge
 apt-get clean
 rm -rf /var/lib/apt/lists/* /var/cache/apt/*.bin /tmp/* /var/tmp/* \
