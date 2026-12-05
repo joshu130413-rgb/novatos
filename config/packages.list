@@ -67,12 +67,15 @@ kde-spectacle
 kcalc
 partitionmanager
 vlc
-libreoffice
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
 libreoffice-kf5
 libreoffice-l10n-es
 libreoffice-help-es
 hunspell-es
-fonts-noto
+fonts-noto-core
+fonts-noto-cjk
 fonts-noto-color-emoji
 fonts-liberation2
 fonts-crosextra-carlito
@@ -89,13 +92,25 @@ calamares-settings-ubuntu-common
 calamares-settings-lubuntu
 kdialog
 
-# --- WinApps (Office de escritorio via maquina virtual de Windows) ---
-docker.io
-docker-compose-v2
-freerdp3-x11
+# --- Drivers para equipos nuevos y antiguos ---
+# Video: ATI/Radeon, Nvidia (nouveau), Intel antiguos, VESA, VMware, QXL...
+xserver-xorg-video-all
+xserver-xorg-input-all
+mesa-utils
+va-driver-all
+vdpau-driver-all
+i965-va-driver
+# Microcodigo de procesadores Intel y AMD
+intel-microcode
+amd64-microcode
+# Impresoras y escaneres
+printer-driver-all
+hplip
+sane-utils
+sane-airscan
+# Wifi, Bluetooth y otros: linux-firmware (incluido con linux-generic)
+
+# --- WinApps (Office de escritorio) ---
+# Docker y FreeRDP NO vienen preinstalados: el asistente
+# "Instalar Office de escritorio" los descarga solo si se usa.
 git
-dialog
-iproute2
-libnotify-bin
-netcat-openbsd
-cpu-checker

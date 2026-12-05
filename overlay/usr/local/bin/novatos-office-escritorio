@@ -75,8 +75,14 @@ else                          VM_RAM="4G"; fi
 VM_CPU=$(( $(nproc) / 2 )); (( VM_CPU < 2 )) && VM_CPU=2
 
 # ------------------------------------------------ permisos (pide contraseña)
-pkexec /bin/bash -c "systemctl enable --now docker.socket docker.service && usermod -aG docker,kvm '$USER'" \
-    || error "No se pudieron conceder los permisos necesarios."
+# Instala lo necesario (solo la primera vez) y da permisos al usuario
+konsole --hold -e pkexec /bin/bash -c "echo 'Instalando Docker y FreeRDP (solo la primera vez)...'; \
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y docker.io docker-compose-v2 \
+    freerdp3-x11 dialog iproute2 libnotify-bin netcat-openbsd curl git \
+    && systemctl enable --now docker.socket docker.service && usermod -aG docker,kvm '$USER' \
+    && echo && echo 'Listo. Cierra esta ventana para continuar.'"
+command -v docker >/dev/null && command -v xfreerdp3 >/dev/null \
+    || error "No se pudieron instalar los componentes necesarios. Revisa tu conexion a internet."
 
 # ---------------------------------------------------------- configuracion
 mkdir -p "$CFG" "$HOME/.local/bin"

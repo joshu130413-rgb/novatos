@@ -164,8 +164,51 @@ EOF
 install -m644 /usr/share/applications/org.kde.latte-dock.desktop /etc/xdg/autostart/org.kde.latte-dock.desktop
 sed -i "s|launchers59=.*|launchers59=applications:org.kde.dolphin.desktop,applications:microsoft-edge.desktop,applications:novatos-office-word.desktop,applications:novatos-office-excel.desktop,applications:novatos-office-powerpoint.desktop,applications:novatos-office-outlook.desktop,applications:org.kde.discover.desktop,applications:systemsettings.desktop,applications:org.kde.konsole.desktop|" /etc/skel/.config/latte/NovatOS.layout.latte
 
-# Docker se arranca solo cuando se usa (ahorra memoria y arranque)
-systemctl disable docker.service docker.socket containerd.service 2>/dev/null || true
+# ------------------------------------------- sistema limpio y ligero ---
+log "Quitando software que no se usa"
+QUITAR=( 'openjdk-*' default-jre default-jre-headless
+    fonts-noto fonts-noto-extra fonts-noto-ui-extra fonts-noto-cjk-extra
+    plasma-vault cryfs pocketsphinx-en-us
+    bpftrace bpfcc-tools 'libbpfcc*' python3-bpfcc libclang-cpp18 libclang1-18 libllvm18
+    docker.io docker-compose-v2 containerd runc freerdp3-x11
+    ibus ibus-data ibus-gtk3 ibus-gtk4 ibus-gtk
+    'libreoffice-base*' libreoffice-draw libreoffice-math libreoffice-sdbc-hsqldb
+    libreoffice-wiki-publisher libreoffice-nlpsolver
+    libreoffice-script-provider-js libreoffice-script-provider-bsh
+    snapd thunderbird )
+INSTALADOS=$(dpkg-query -W -f='${db:Status-Abbrev} ${Package}\n' "${QUITAR[@]}" 2>/dev/null | awk '/^ii/ {print $2}')
+[[ -n "$INSTALADOS" ]] && $APT purge $INSTALADOS
+$APT autoremove --purge
+
+# Restos de los temas estilo Windows que ya no se usan
+rm -rf /usr/share/icons/We10X* /usr/share/plasma/look-and-feel/com.github.yeyushengfan258.* \
+       /usr/share/plasma/desktoptheme/Win10OS* /usr/share/aurorae/themes/Win10OS* \
+       /usr/share/color-schemes/Win10OS* /usr/share/Kvantum/Win10OS* \
+       /usr/share/wallpapers/Win10OS* /usr/share/sddm/themes/Win10OS
+
+# Solo español e ingles; sin documentacion ni manuales (tambien en futuras instalaciones)
+cat > /etc/dpkg/dpkg.cfg.d/90-novatos-ligero <<'DPKG'
+path-exclude=/usr/share/doc/*
+path-include=/usr/share/doc/*/copyright
+path-exclude=/usr/share/man/*
+path-exclude=/usr/share/info/*
+path-exclude=/usr/share/help/*
+path-include=/usr/share/help/es/*
+path-include=/usr/share/help/C/*
+path-exclude=/usr/share/locale/*
+path-include=/usr/share/locale/es*
+path-include=/usr/share/locale/en*
+path-include=/usr/share/locale/locale.alias
+path-exclude=/usr/share/qt5/translations/*
+path-include=/usr/share/qt5/translations/*_es.qm
+path-include=/usr/share/qt5/translations/*_en.qm
+DPKG
+find /usr/share/doc -mindepth 1 ! -name copyright ! -type d -delete 2>/dev/null || true
+find /usr/share/doc -mindepth 1 -type d -empty -delete 2>/dev/null || true
+rm -rf /usr/share/man/* /usr/share/info/*
+find /usr/share/help -mindepth 1 -maxdepth 1 ! -name es ! -name C -exec rm -rf {} + 2>/dev/null || true
+find /usr/share/locale -mindepth 1 -maxdepth 1 -type d ! -name 'es*' ! -name 'en*' -exec rm -rf {} + 2>/dev/null || true
+find /usr/share/qt5/translations -type f ! -name '*_es.qm' ! -name '*_en.qm' -delete 2>/dev/null || true
 
 # ------------------------------------------------------------- limpieza ---
 log "Limpiando"
